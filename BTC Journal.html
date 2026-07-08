@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<!-- saved from url=(0051)file:///C:/Users/lazha/Downloads/BTC_Journal_4.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#08080f">
+<title>BTC Journal</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+
+:root{
+  /* ── GOLD palette ── */
+  --gold-1:#f5d060;--gold-2:#e8b84b;--gold-3:#c8922a;--gold-4:#a06820;
+  --gold-bright:#fde97a;--gold-dim:#7a5218;
+  --gold-glow:rgba(245,208,96,.22);
+  /* ── SILVER palette ── */
+  --sil-1:#e8eaf0;--sil-2:#c4c8d4;--sil-3:#8e93a4;--sil-4:#555a6a;
+  --sil-glow:rgba(196,200,212,.18);
+  /* ── BG / surfaces ── */
+  --bg:#08080f;--surface:#0f0f1a;--surface2:#161624;
+  --border:#1e1e30;--border2:#2c2c44;
+  /* ── Semantic ── */
+  --win:#4dffb4;--loss:#ff5a72;
+  --win-dim:rgba(77,255,180,.12);--loss-dim:rgba(255,90,114,.12);
+  --win-glow:rgba(77,255,180,.28);--loss-glow:rgba(255,90,114,.28);
+  /* ── Text ── */
+  --text:#f0f0f8;--muted:#5a5a7a;--dim:#2a2a42;
+  /* ── Fonts ── */
+  --font:'Inter',sans-serif;--mono:'Space Mono',monospace;
+  /* ── Safe areas ── */
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{height:100%;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100%;overflow-x:hidden;padding-top:var(--safe-top);}
+
+/* ── SCANLINES ── */
+body::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.025) 2px,rgba(0,0,0,.025) 4px);}
+
+/* ── PARTICLES ── */
+#pc{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;}
+
+/* ══════════════════════════════════════
+   GOLD TEXT & UTILITY
+══════════════════════════════════════ */
+.gold{background:linear-gradient(135deg,var(--gold-bright),var(--gold-2),var(--gold-3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.silver{background:linear-gradient(135deg,var(--sil-1),var(--sil-3),var(--sil-2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* ══════════════════════════════════════
+   METALLIC BUTTON MIXIN
+══════════════════════════════════════ */
+.btn-gold{
+  background:linear-gradient(180deg,var(--gold-bright) 0%,var(--gold-2) 40%,var(--gold-3) 100%);
+  border:1px solid var(--gold-4);color:#1a0e00;font-weight:700;
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,
+             0 -1px 0 rgba(0,0,0,.4) inset,
+             0 4px 14px var(--gold-glow),
+             0 1px 3px rgba(0,0,0,.5);
+  transition:all .12s ease;cursor:pointer;border-radius:10px;
+  font-family:var(--font);position:relative;overflow:hidden;
+}
+.btn-gold::before{content:'';position:absolute;top:0;left:0;right:0;height:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),transparent);border-radius:9px 9px 0 0;pointer-events:none;}
+.btn-gold:hover{filter:brightness(1.08);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -1px 0 rgba(0,0,0,.4) inset,0 6px 22px var(--gold-glow),0 2px 4px rgba(0,0,0,.5);}
+.btn-gold:active{transform:translateY(1px);filter:brightness(.95);
+  box-shadow:0 0 0 rgba(255,255,255,.2) inset,0 2px 6px var(--gold-glow),0 1px 2px rgba(0,0,0,.5);}
+
+.btn-silver{
+  background:linear-gradient(180deg,var(--sil-1) 0%,var(--sil-2) 45%,var(--sil-3) 100%);
+  border:1px solid var(--sil-4);color:#1a1a2a;font-weight:700;
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,
+             0 -1px 0 rgba(0,0,0,.3) inset,
+             0 4px 12px var(--sil-glow),
+             0 1px 3px rgba(0,0,0,.4);
+  transition:all .12s ease;cursor:pointer;border-radius:10px;
+  font-family:var(--font);position:relative;overflow:hidden;
+}
+.btn-silver::before{content:'';position:absolute;top:0;left:0;right:0;height:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.35),transparent);border-radius:9px 9px 0 0;pointer-events:none;}
+.btn-silver:hover{filter:brightness(1.06);}
+.btn-silver:active{transform:translateY(1px);filter:brightness(.95);}
+
+/* ══════════════════════════════════════
+   HEADER
+══════════════════════════════════════ */
+header{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 22px;
+  background:rgba(8,8,15,.92);
+  border-bottom:1px solid rgba(245,208,96,.12);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{
+  width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(145deg,var(--gold-bright),var(--gold-3));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 18px var(--gold-glow),0 2px 6px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.3) inset;
+  animation:logoPulse 3.5s ease-in-out infinite;
+}
+@keyframes logoPulse{
+  0%,100%{box-shadow:0 0 14px var(--gold-glow),0 2px 6px rgba(0,0,0,.5);}
+  50%{box-shadow:0 0 32px rgba(245,208,96,.45),0 0 60px rgba(245,208,96,.1),0 2px 6px rgba(0,0,0,.5);}
+}
+.logo-icon svg{width:20px;height:20px;}
+.logo-text{font-size:15px;font-weight:800;letter-spacing:-.4px;}
+
+.ticker-strip{flex:1;overflow:hidden;margin:0 22px;height:20px;
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);}
+.ticker-inner{display:flex;gap:28px;white-space:nowrap;animation:tickScroll 30s linear infinite;font-family:var(--mono);font-size:10px;}
+@keyframes tickScroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+.tick-item{display:flex;gap:5px;align-items:center;color:var(--muted);}
+.tick-item .sym{color:var(--sil-2);font-weight:700;}
+.tick-up{color:var(--win);}
+.tick-dn{color:var(--loss);}
+
+.header-pnl{font-family:var(--mono);font-size:18px;font-weight:700;letter-spacing:-.5px;white-space:nowrap;transition:all .4s;}
+.header-pnl.pos{color:var(--win);text-shadow:0 0 14px var(--win-glow);}
+.header-pnl.neg{color:var(--loss);text-shadow:0 0 14px var(--loss-glow);}
+.header-pnl.zero{color:var(--muted);}
+
+.btn-add-desk{
+  padding:9px 20px;font-size:13px;letter-spacing:.2px;margin-left:16px;white-space:nowrap;
+}
+
+/* ══════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════ */
+.layout{position:relative;z-index:2;display:grid;grid-template-columns:1fr 294px;min-height:calc(100vh - 62px);}
+.trades-panel{padding:24px 28px;border-right:1px solid var(--border);}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.panel-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:var(--muted);}
+
+/* FILTER TABS — metallic pill */
+.filter-tabs{display:flex;gap:3px;background:var(--surface);padding:3px;border-radius:10px;
+  border:1px solid var(--border);box-shadow:inset 0 1px 3px rgba(0,0,0,.4);}
+.filter-tab{
+  padding:5px 13px;font-size:11px;font-weight:600;border-radius:7px;cursor:pointer;color:var(--muted);
+  border:none;background:none;font-family:var(--font);transition:all .18s;min-height:32px;letter-spacing:.2px;
+}
+.filter-tab.active{
+  background:linear-gradient(180deg,rgba(245,208,96,.14),rgba(245,208,96,.06));
+  color:var(--gold-1);border:1px solid rgba(245,208,96,.22);
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset;
+}
+.filter-tab:hover:not(.active){color:var(--sil-2);}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;}
+thead th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.1px;color:var(--muted);
+  padding:0 14px 11px;text-align:left;border-bottom:1px solid var(--border);}
+tbody tr{border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s,transform .15s;animation:rowIn .32s ease both;}
+@keyframes rowIn{from{opacity:0;transform:translateX(-10px);}to{opacity:1;transform:translateX(0);}}
+tbody tr:hover{background:var(--surface2);transform:translateX(3px);}
+tbody td{padding:13px 14px;font-size:13px;}
+
+/* BADGES — real metallic feel */
+.side-badge{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;
+  font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.6px;
+  transition:box-shadow .2s;
+}
+.side-badge.long{
+  background:linear-gradient(135deg,rgba(77,255,180,.15),rgba(77,255,180,.06));
+  color:var(--win);border:1px solid rgba(77,255,180,.28);
+  box-shadow:inset 0 1px 0 rgba(77,255,180,.2);
+}
+.side-badge.short{
+  background:linear-gradient(135deg,rgba(255,90,114,.15),rgba(255,90,114,.06));
+  color:var(--loss);border:1px solid rgba(255,90,114,.28);
+  box-shadow:inset 0 1px 0 rgba(255,90,114,.2);
+}
+tbody tr:hover .side-badge.long{box-shadow:inset 0 1px 0 rgba(77,255,180,.2),0 0 12px var(--win-glow);}
+tbody tr:hover .side-badge.short{box-shadow:inset 0 1px 0 rgba(255,90,114,.2),0 0 12px var(--loss-glow);}
+
+.pnl{font-family:var(--mono);font-weight:700;font-size:15px;}
+.pnl.pos{color:var(--win);}
+.pnl.neg{color:var(--loss);}
+.pnl.zero{color:var(--muted);}
+.mono-sm{font-family:var(--mono);font-size:11px;color:var(--muted);}
+
+.del-btn{
+  background:none;border:1px solid transparent;color:var(--dim);cursor:pointer;
+  font-size:14px;padding:5px 8px;border-radius:6px;
+  transition:all .15s;min-width:34px;min-height:34px;display:inline-flex;align-items:center;justify-content:center;
+}
+.del-btn:hover{color:var(--loss);background:var(--loss-dim);border-color:rgba(255,90,114,.25);}
+
+.empty-state{text-align:center;padding:64px 20px;color:var(--muted);}
+.empty-icon{margin-bottom:14px;opacity:.25;animation:floatIcon 3s ease-in-out infinite;}
+@keyframes floatIcon{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
+.empty-text{font-size:13px;line-height:1.9;}
+
+/* ══════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════ */
+.sidebar{padding:20px 16px;background:var(--surface);display:flex;flex-direction:column;gap:14px;overflow-y:auto;}
+.sb-card{
+  background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:15px;
+  transition:border-color .2s,box-shadow .2s;
+  box-shadow:0 2px 10px rgba(0,0,0,.25);
+}
+.sb-card:hover{border-color:rgba(245,208,96,.18);box-shadow:0 4px 20px rgba(0,0,0,.35),0 0 0 1px rgba(245,208,96,.08);}
+.sb-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.6px;color:var(--muted);margin-bottom:12px;}
+#equitySvg{width:100%;height:72px;display:block;}
+.donut-wrap{display:flex;align-items:center;gap:13px;}
+#donutSvg{width:66px;height:66px;flex-shrink:0;}
+.donut-stats{flex:1;}
+.donut-stat{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;}
+.donut-stat .val{font-family:var(--mono);font-weight:700;}
+.w-val{color:var(--win);}
+.l-val{color:var(--loss);}
+.wr-val{color:var(--gold-1);}
+
+/* MOTIVATION CARD — gold bordered */
+.motiv-card{
+  background:linear-gradient(145deg,rgba(245,208,96,.06),rgba(245,208,96,.02),rgba(196,200,212,.02));
+  border:1px solid rgba(245,208,96,.2);border-radius:14px;padding:15px;
+  position:relative;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(245,208,96,.05) inset,0 4px 16px rgba(0,0,0,.3);
+}
+.motiv-card::before{content:'';position:absolute;top:-50px;right:-50px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,208,96,.08),transparent 70%);pointer-events:none;}
+.motiv-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.motiv-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold-2);}
+.motiv-refresh{
+  background:none;border:1px solid rgba(245,208,96,.2);color:var(--gold-3);cursor:pointer;
+  width:28px;height:28px;border-radius:7px;font-size:14px;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;
+}
+.motiv-refresh:hover{background:rgba(245,208,96,.1);border-color:rgba(245,208,96,.4);color:var(--gold-1);}
+.motiv-refresh.spin{animation:spinOnce .5s linear;}
+@keyframes spinOnce{to{transform:rotate(360deg);}}
+.motiv-quote{font-size:12px;line-height:1.7;color:var(--sil-2);font-style:italic;min-height:52px;transition:opacity .3s;}
+.motiv-quote.fade{opacity:0;}
+.motiv-author{font-size:10px;color:var(--gold-3);margin-top:6px;font-family:var(--mono);}
+.motiv-streak{display:flex;align-items:center;gap:7px;margin-top:11px;padding-top:10px;
+  border-top:1px solid rgba(245,208,96,.1);font-size:12px;color:var(--muted);}
+.streak-fire{font-size:15px;animation:fireWig 1.1s ease-in-out infinite;}
+@keyframes fireWig{0%,100%{transform:rotate(-8deg);}50%{transform:rotate(8deg);}}
+.streak-num{font-family:var(--mono);font-weight:700;font-size:15px;
+  background:linear-gradient(135deg,var(--gold-1),var(--gold-2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* ══════════════════════════════════════
+   ENTRY OVERLAY
+══════════════════════════════════════ */
+.entry-overlay{
+  display:none;position:fixed;inset:0;z-index:300;
+  align-items:center;justify-content:center;
+  background:rgba(4,4,10,.93);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.entry-overlay.open{display:flex;}
+
+.entry-panel{
+  width:500px;max-width:96vw;
+  background:var(--surface);
+  border:1px solid rgba(245,208,96,.16);
+  border-radius:22px;overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.65),
+             0 0 0 1px rgba(245,208,96,.06),
+             0 0 60px rgba(245,208,96,.04);
+  animation:panelIn .28s cubic-bezier(.34,1.4,.64,1) both;
+}
+@keyframes panelIn{from{opacity:0;transform:scale(.87) translateY(16px);}to{opacity:1;transform:none;}}
+
+/* TOP BAR */
+.entry-topbar{
+  position:relative;height:92px;overflow:hidden;
+  background:linear-gradient(135deg,#0b0b18,#12122a,#0e0e1e);
+  border-bottom:1px solid rgba(245,208,96,.12);
+  display:flex;align-items:center;justify-content:space-between;padding:0 22px;
+}
+/* gold shimmer line */
+.entry-topbar::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(245,208,96,.5),transparent);
+}
+.entry-topbar-candles{position:absolute;inset:0;display:flex;align-items:flex-end;gap:5px;padding:6px 10px;pointer-events:none;opacity:.18;}
+.candle{display:flex;flex-direction:column;align-items:center;}
+.candle-wick{width:1px;background:#888;}
+.candle-body{width:8px;border-radius:1px;}
+.candle.green .candle-body{background:var(--win);}
+.candle.red .candle-body{background:var(--loss);}
+.entry-title{position:relative;z-index:1;}
+.entry-title-main{font-size:18px;font-weight:800;display:flex;align-items:center;gap:7px;letter-spacing:-.3px;}
+.entry-title-sub{font-size:10px;color:var(--muted);margin-top:3px;font-family:var(--mono);letter-spacing:.5px;}
+.entry-close{
+  position:relative;z-index:1;
+  width:32px;height:32px;border-radius:9px;font-size:14px;cursor:pointer;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  color:var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:all .15s;
+}
+.entry-close:hover{background:var(--loss-dim);color:var(--loss);border-color:rgba(255,90,114,.3);}
+
+/* BODY */
+.entry-body{padding:22px 22px 0;}
+.field-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);margin-bottom:9px;}
+
+/* SIDE CARDS — luxury */
+.side-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.side-card{
+  border-radius:14px;padding:16px 14px;cursor:pointer;
+  border:1.5px solid var(--border2);
+  background:linear-gradient(145deg,var(--surface2),var(--bg));
+  transition:all .2s cubic-bezier(.34,1.2,.64,1);
+  position:relative;overflow:hidden;
+  box-shadow:0 2px 8px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.04);
+  user-select:none;-webkit-user-select:none;
+}
+/* top sheen line */
+.side-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);
+}
+.side-card.long-card.active{
+  border-color:rgba(77,255,180,.4);
+  background:linear-gradient(145deg,rgba(77,255,180,.1),rgba(77,255,180,.04),var(--bg));
+  box-shadow:0 0 0 3px rgba(77,255,180,.1),0 4px 18px rgba(77,255,180,.15),inset 0 1px 0 rgba(77,255,180,.15);
+}
+.side-card.short-card.active{
+  border-color:rgba(255,90,114,.4);
+  background:linear-gradient(145deg,rgba(255,90,114,.1),rgba(255,90,114,.04),var(--bg));
+  box-shadow:0 0 0 3px rgba(255,90,114,.1),0 4px 18px rgba(255,90,114,.15),inset 0 1px 0 rgba(255,90,114,.15);
+}
+.side-card:active{transform:scale(.97) translateY(1px);}
+.side-card-icon{margin-bottom:7px;}
+.side-card-label{font-family:var(--mono);font-weight:700;font-size:14px;letter-spacing:.8px;margin-bottom:3px;}
+.side-card.long-card .side-card-label{color:var(--win);}
+.side-card.short-card .side-card-label{color:var(--loss);}
+.side-card-desc{font-size:11px;color:var(--muted);}
+.side-card-check{
+  position:absolute;top:10px;right:10px;
+  width:18px;height:18px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:10px;
+  opacity:0;transform:scale(0);transition:all .22s cubic-bezier(.34,1.5,.64,1);
+}
+.side-card.long-card .side-card-check{background:var(--win);color:#001a0d;}
+.side-card.short-card .side-card-check{background:var(--loss);color:#1a0005;}
+.side-card.active .side-card-check{opacity:1;transform:scale(1);}
+
+/* PNL INPUT */
+.pnl-wrap{margin-bottom:20px;}
+.pnl-input-row{
+  display:flex;align-items:center;
+  background:var(--bg);border:1.5px solid var(--border2);border-radius:13px;
+  overflow:hidden;transition:border-color .2s,box-shadow .2s;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.35);
+}
+.pnl-input-row:focus-within{border-color:rgba(245,208,96,.4);box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 0 0 3px rgba(245,208,96,.08);}
+.pnl-prefix{
+  padding:13px 15px;font-family:var(--mono);font-size:18px;font-weight:700;
+  color:var(--muted);background:rgba(255,255,255,.03);border-right:1px solid var(--border2);
+  transition:color .2s;flex-shrink:0;
+}
+#fPnl{
+  flex:1;background:none;border:none;outline:none;padding:13px 14px;
+  font-family:var(--mono);font-size:22px;font-weight:700;color:var(--text);
+  letter-spacing:-.5px;width:100%;transition:color .2s;min-height:52px;
+}
+#fPnl::placeholder{color:var(--dim);font-size:17px;}
+.pnl-input-row.win-glow{border-color:rgba(77,255,180,.4);box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 0 0 3px rgba(77,255,180,.08);}
+.pnl-input-row.win-glow .pnl-prefix{color:var(--win);}
+.pnl-input-row.loss-glow{border-color:rgba(255,90,114,.4);box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 0 0 3px rgba(255,90,114,.08);}
+.pnl-input-row.loss-glow .pnl-prefix{color:var(--loss);}
+.pnl-live{font-family:var(--mono);font-size:11px;margin-top:7px;padding:0 3px;min-height:16px;transition:all .2s;}
+
+/* QUICK BUTTONS — metallic silver pills */
+.quick-btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.quick-btn{
+  padding:7px 12px;border-radius:8px;font-family:var(--mono);font-size:11px;font-weight:700;
+  cursor:pointer;letter-spacing:.3px;min-height:34px;transition:all .12s;
+  background:linear-gradient(180deg,var(--surface2),var(--bg));
+  border:1px solid var(--border2);color:var(--sil-3);
+  box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 1px 3px rgba(0,0,0,.3);
+}
+.quick-btn:hover{border-color:rgba(245,208,96,.3);color:var(--gold-1);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 0 10px rgba(245,208,96,.15);}
+.quick-btn:active{transform:translateY(1px);filter:brightness(.9);}
+
+/* DATE */
+.date-row{margin-bottom:20px;}
+#fDate{
+  width:100%;background:var(--bg);border:1.5px solid var(--border2);border-radius:13px;
+  padding:12px 15px;color:var(--text);font-family:var(--font);font-size:14px;
+  outline:none;transition:border-color .2s,box-shadow .2s;min-height:48px;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.3);
+}
+#fDate:focus{border-color:rgba(245,208,96,.4);box-shadow:inset 0 2px 4px rgba(0,0,0,.3),0 0 0 3px rgba(245,208,96,.08);}
+
+/* SAVE BUTTON */
+.entry-footer{padding:4px 22px 22px;}
+.btn-save-big{
+  width:100%;padding:16px;border-radius:13px;font-size:15px;letter-spacing:.4px;
+  min-height:54px;
+}
+.btn-save-big.long-mode{
+  background:linear-gradient(180deg,rgba(77,255,180,.9) 0%,rgba(0,200,130,.85) 50%,rgba(0,160,100,.9) 100%);
+  color:#001a0d;border:1px solid rgba(77,255,180,.4);
+  box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -1px 0 rgba(0,0,0,.3) inset,0 4px 18px rgba(77,255,180,.25);
+}
+.btn-save-big.long-mode:hover{box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -1px 0 rgba(0,0,0,.3) inset,0 6px 26px rgba(77,255,180,.4);}
+.btn-save-big.long-mode:active{transform:translateY(1px);filter:brightness(.93);}
+.btn-save-big.long-mode::before{content:'';position:absolute;top:0;left:0;right:0;height:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),transparent);border-radius:12px 12px 0 0;pointer-events:none;}
+.btn-save-big.short-mode{
+  background:linear-gradient(180deg,rgba(255,110,130,.9) 0%,rgba(220,60,80,.85) 50%,rgba(180,30,55,.9) 100%);
+  color:#1a0005;border:1px solid rgba(255,90,114,.4);
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 -1px 0 rgba(0,0,0,.3) inset,0 4px 18px rgba(255,90,114,.25);
+}
+.btn-save-big.short-mode:hover{box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 -1px 0 rgba(0,0,0,.3) inset,0 6px 26px rgba(255,90,114,.4);}
+.btn-save-big.short-mode:active{transform:translateY(1px);filter:brightness(.93);}
+.btn-save-big.short-mode::before{content:'';position:absolute;top:0;left:0;right:0;height:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),transparent);border-radius:12px 12px 0 0;pointer-events:none;}
+.btn-save-big{position:relative;overflow:hidden;cursor:pointer;font-family:var(--font);font-weight:700;}
+
+/* TOAST */
+.toast{position:fixed;z-index:999;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;
+  display:flex;align-items:center;gap:8px;pointer-events:none;
+  animation:toastIn .3s cubic-bezier(.34,1.5,.64,1) both;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+.toast.win{background:rgba(77,255,180,.12);border:1px solid rgba(77,255,180,.3);color:var(--win);}
+.toast.loss{background:rgba(255,90,114,.12);border:1px solid rgba(255,90,114,.3);color:var(--loss);}
+@keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(.93);}to{opacity:1;transform:none;}}
+@keyframes toastOut{to{opacity:0;transform:translateY(10px);}}
+.toast.out{animation:toastOut .25s ease forwards;}
+
+/* CONFETTI */
+.cdot{position:fixed;z-index:998;border-radius:2px;pointer-events:none;animation:cfall linear forwards;}
+@keyframes cfall{0%{opacity:1;transform:translateY(0) rotate(0deg);}100%{opacity:0;transform:translateY(230px) rotate(720deg);}}
+
+/* ══════════════════════════════════════
+   MOBILE (≤600px)
+══════════════════════════════════════ */
+@media(max-width:600px){
+  .sidebar,.ticker-strip,.btn-add-desk{display:none;}
+  .layout{grid-template-columns:1fr;min-height:unset;padding-bottom:calc(70px + var(--safe-bot));}
+  .trades-panel{padding:16px 14px;border-right:none;}
+  .panel-header{flex-direction:column;align-items:flex-start;gap:10px;}
+  .filter-tabs{width:100%;justify-content:stretch;}
+  .filter-tab{flex:1;text-align:center;padding:7px 4px;font-size:10px;}
+  table,thead,tbody,tr,th,td{display:block;}
+  thead tr{display:none;}
+  tbody tr{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;padding:13px 12px;border-bottom:1px solid var(--border);transform:none!important;}
+  tbody td{padding:0;border:none;}
+  .pnl{font-size:15px;}
+  .del-btn{min-width:32px;min-height:32px;}
+  /* sheet slides up */
+  .entry-overlay{align-items:flex-end;}
+  .entry-panel{width:100%;max-width:100%;border-radius:22px 22px 0 0;border-left:none;border-right:none;border-bottom:none;
+    max-height:93vh;overflow-y:auto;animation:sheetUp .3s cubic-bezier(.34,1.2,.64,1) both;
+    padding-bottom:var(--safe-bot);}
+  @keyframes sheetUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+  .entry-topbar{height:78px;padding:0 18px;}
+  .entry-body{padding:18px 18px 0;}
+  .entry-footer{padding:4px 18px calc(14px + var(--safe-bot));}
+  .side-cards{gap:8px;}
+  .side-card{padding:13px 11px;}
+  #fPnl{font-size:20px;}
+  .btn-save-big{min-height:56px;font-size:15px;}
+  .pnl-prefix{font-size:16px;padding:12px 12px;}
+  .quick-btn{padding:7px 10px;font-size:10px;}
+  /* FAB */
+  .fab{
+    display:flex;align-items:center;justify-content:center;
+    position:fixed;right:18px;bottom:calc(78px + var(--safe-bot));z-index:100;
+    width:54px;height:54px;border-radius:16px;border:none;cursor:pointer;
+    background:linear-gradient(145deg,var(--gold-bright),var(--gold-2),var(--gold-3));
+    color:#1a0e00;font-size:26px;font-weight:800;
+    box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 4px 20px var(--gold-glow),0 2px 6px rgba(0,0,0,.5);
+  }
+  .fab:active{transform:scale(.94) translateY(1px);}
+  /* bottom nav */
+  .bottom-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;z-index:90;
+    background:rgba(8,8,15,.95);border-top:1px solid rgba(245,208,96,.1);
+    backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+    padding-bottom:var(--safe-bot);
+  }
+  .bnav-item{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:10px 0;gap:3px;cursor:pointer;border:none;background:none;
+    color:var(--muted);font-family:var(--font);font-size:10px;font-weight:600;
+    min-height:58px;transition:color .15s;
+  }
+  .bnav-item.active{color:var(--gold-2);}
+  .bnav-icon{font-size:0;width:22px;height:22px;margin-bottom:1px;}
+  /* mobile stats sheet */
+  .stats-sheet{
+    display:none;position:fixed;inset:0;z-index:200;
+    background:rgba(4,4,10,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    align-items:flex-end;
+  }
+  .stats-sheet.open{display:flex;}
+  .stats-sheet-inner{
+    width:100%;background:var(--surface);border-radius:22px 22px 0 0;
+    border-top:1px solid rgba(245,208,96,.14);
+    padding:20px 18px calc(20px + var(--safe-bot));max-height:82vh;overflow-y:auto;
+    animation:sheetUp .28s cubic-bezier(.34,1.2,.64,1) both;
+  }
+  .sheet-handle{width:38px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 18px;}
+  .sheet-title{font-size:14px;font-weight:700;margin-bottom:16px;}
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .stat-card{
+    background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px 12px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+  }
+  .stat-card-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:6px;}
+  .stat-card-val{font-family:var(--mono);font-weight:700;font-size:17px;}
+  .stat-card-val.pos{color:var(--win);}
+  .stat-card-val.neg{color:var(--loss);}
+  .stat-card-val.gold-val{
+    background:linear-gradient(135deg,var(--gold-1),var(--gold-2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  }
+  .mobile-equity{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;}
+  .mobile-donut-wrap{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;
+    display:flex;align-items:center;gap:14px;}
+  .mobile-motiv{background:linear-gradient(145deg,rgba(245,208,96,.06),rgba(245,208,96,.02));
+    border:1px solid rgba(245,208,96,.18);border-radius:12px;padding:14px;position:relative;overflow:hidden;}
+  .toast{bottom:calc(90px + var(--safe-bot));right:14px;left:14px;justify-content:center;}
+}
+@media(min-width:601px){.fab,.bottom-nav,.stats-sheet{display:none;}}
+@media(min-width:601px) and (max-width:900px){.sidebar,.ticker-strip{display:none;}.layout{grid-template-columns:1fr;}}
+
+/* ══════════════════════════════════════
+   LOGIN SCREEN
+══════════════════════════════════════ */
+#loginScreen{
+  position:fixed;inset:0;z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg);
+  padding:24px;
+}
+#loginScreen.hidden{display:none;}
+
+/* animated bg rings */
+.login-rings{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.login-ring{
+  position:absolute;border-radius:50%;border:1px solid rgba(245,208,96,.07);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  animation:ringPulse 4s ease-in-out infinite;
+}
+.login-ring:nth-child(1){width:300px;height:300px;animation-delay:0s;}
+.login-ring:nth-child(2){width:500px;height:500px;animation-delay:.6s;}
+.login-ring:nth-child(3){width:720px;height:720px;animation-delay:1.2s;}
+.login-ring:nth-child(4){width:960px;height:960px;animation-delay:1.8s;}
+@keyframes ringPulse{0%,100%{opacity:.4;}50%{opacity:1;}}
+
+/* center radial glow */
+.login-glow{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:400px;height:400px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(245,208,96,.08) 0%,transparent 70%);
+  animation:glowBreath 3.5s ease-in-out infinite;
+}
+@keyframes glowBreath{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-50%) scale(1.15);}}
+
+.login-card{
+  position:relative;z-index:1;
+  width:100%;max-width:380px;
+  background:var(--surface);
+  border:1px solid rgba(245,208,96,.18);
+  border-radius:24px;
+  overflow:hidden;
+  box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 0 1px rgba(245,208,96,.06),0 0 80px rgba(245,208,96,.04);
+  animation:cardFadeIn .6s cubic-bezier(.34,1.2,.64,1) both;
+}
+@keyframes cardFadeIn{from{opacity:0;transform:scale(.9) translateY(20px);}to{opacity:1;transform:none;}}
+
+/* gold top stripe */
+.login-card::before{
+  content:'';display:block;height:3px;
+  background:linear-gradient(90deg,transparent,var(--gold-3),var(--gold-bright),var(--gold-2),var(--gold-3),transparent);
+  animation:shimmerBar 2.5s linear infinite;
+  background-size:200% 100%;
+}
+@keyframes shimmerBar{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+.login-top{
+  padding:36px 32px 24px;
+  text-align:center;
+  border-bottom:1px solid rgba(245,208,96,.08);
+}
+.login-coin{
+  width:68px;height:68px;border-radius:50%;margin:0 auto 18px;
+  background:linear-gradient(145deg,var(--gold-bright),var(--gold-2),var(--gold-3),var(--gold-4));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 4px rgba(245,208,96,.12),0 0 30px rgba(245,208,96,.3),0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);
+  animation:coinSpin 6s linear infinite;
+}
+@keyframes coinSpin{0%{box-shadow:0 0 0 4px rgba(245,208,96,.12),0 0 26px rgba(245,208,96,.25),0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);}50%{box-shadow:0 0 0 6px rgba(245,208,96,.18),0 0 46px rgba(245,208,96,.45),0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);}100%{box-shadow:0 0 0 4px rgba(245,208,96,.12),0 0 26px rgba(245,208,96,.25),0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);}}
+.login-coin svg{width:36px;height:36px;}
+.login-title{font-size:22px;font-weight:800;letter-spacing:-.4px;margin-bottom:4px;}
+.login-sub{font-size:12px;color:var(--muted);font-family:var(--mono);letter-spacing:.8px;}
+
+.login-form{padding:28px 32px 32px;}
+.login-field{margin-bottom:16px;}
+.login-field label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:1.3px;color:var(--muted);margin-bottom:7px;}
+.login-input-wrap{
+  display:flex;align-items:center;gap:0;
+  background:var(--bg);border:1.5px solid var(--border2);border-radius:11px;
+  overflow:hidden;transition:border-color .2s,box-shadow .2s;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.35);
+}
+.login-input-wrap:focus-within{
+  border-color:rgba(245,208,96,.45);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 0 0 3px rgba(245,208,96,.08);
+}
+.login-input-icon{
+  padding:13px 14px;color:var(--muted);flex-shrink:0;
+  border-right:1px solid var(--border2);display:flex;align-items:center;
+}
+.login-input-wrap input{
+  flex:1;background:none;border:none;outline:none;padding:13px 14px;
+  color:var(--text);font-family:var(--font);font-size:14px;min-height:48px;
+}
+.login-input-wrap input::placeholder{color:var(--dim);}
+.login-error{
+  display:none;
+  background:rgba(255,90,114,.1);border:1px solid rgba(255,90,114,.25);
+  border-radius:9px;padding:10px 14px;margin-bottom:16px;
+  font-size:12px;color:var(--loss);display:none;align-items:center;gap:8px;
+}
+.login-error.show{display:flex;}
+.btn-login{
+  width:100%;padding:15px;border-radius:12px;font-size:15px;letter-spacing:.5px;
+  min-height:52px;margin-top:4px;
+}
+.login-handle{
+  text-align:center;margin-top:20px;
+  font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.5px;
+}
+.login-handle span{
+  background:linear-gradient(135deg,var(--gold-1),var(--gold-2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  font-weight:700;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-rings">
+    <div class="login-ring"></div>
+    <div class="login-ring"></div>
+    <div class="login-ring"></div>
+    <div class="login-ring"></div>
+  </div>
+  <div class="login-glow"></div>
+  <div class="login-card">
+    <div class="login-top">
+      <div class="login-coin">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16.5 10.25C16.5 8.73 15.26 7.5 13.75 7.5H9v5.5h4.75c1.51 0 2.75-1.23 2.75-2.75z" fill="#1a0e00"></path>
+          <path d="M16.5 13.75C16.5 12.23 15.26 11 13.75 11H9v5.5h4.75c1.51 0 2.75-1.23 2.75-2.75z" fill="#1a0e00"></path>
+          <path d="M11 7.5V5.5M13 7.5V5.5M11 18.5v-2M13 18.5v-2" stroke="#1a0e00" stroke-width="1.5" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <div class="login-title"><span class="gold">BTC</span> <span style="color:var(--sil-2)">Journal</span></div>
+      <div class="login-sub">SIGN IN TO CONTINUE</div>
+    </div>
+    <form class="login-form" onsubmit="return handleLogin(event)">
+      <div class="login-field">
+        <label for="loginUser">Username</label>
+        <div class="login-input-wrap">
+          <span class="login-input-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+          <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
+        </div>
+      </div>
+      <div class="login-field">
+        <label for="loginPass">Password</label>
+        <div class="login-input-wrap">
+          <span class="login-input-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="4" y="11" width="16" height="9" rx="2" stroke="currentColor" stroke-width="1.6"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+          </span>
+          <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password">
+        </div>
+      </div>
+      <div class="login-error" id="loginError">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="flex-shrink:0"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"></circle><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+        <span id="loginErrorText">Incorrect username or password.</span>
+      </div>
+      <button type="submit" class="btn-gold btn-login">Sign In</button>
+      <div class="login-handle">Protected by <span>BTC Journal</span></div>
+    </form>
+  </div>
+</div>
+
+<canvas id="pc" width="1600" height="789"></canvas>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <!-- BTC coin SVG icon -->
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16.5 10.25C16.5 8.73 15.26 7.5 13.75 7.5H9v5.5h4.75c1.51 0 2.75-1.23 2.75-2.75z" fill="#1a0e00"></path>
+        <path d="M16.5 13.75C16.5 12.23 15.26 11 13.75 11H9v5.5h4.75c1.51 0 2.75-1.23 2.75-2.75z" fill="#1a0e00"></path>
+        <path d="M11 7.5V5.5M13 7.5V5.5M11 18.5v-2M13 18.5v-2" stroke="#1a0e00" stroke-width="1.5" stroke-linecap="round"></path>
+      </svg>
+    </div>
+    <div class="logo-text"><span class="gold">BTC</span> <span style="color:var(--sil-2)">Journal</span></div>
+  </div>
+  <div class="ticker-strip"><div class="ticker-inner" id="tickerInner"><div class="tick-item"><span class="sym">BTC/USD</span><span>67,420</span><span class="tick-up">+2.14%</span></div><div class="tick-item"><span class="sym">BTC/EUR</span><span>62,190</span><span class="tick-up">+1.98%</span></div><div class="tick-item"><span class="sym">DOM</span><span>54.2%</span><span class="tick-up">+0.3%</span></div><div class="tick-item"><span class="sym">FEAR/GREED</span><span>72</span><span class="tick-up">Greed</span></div><div class="tick-item"><span class="sym">FUND</span><span>0.012%</span><span class="tick-up">+0.002</span></div><div class="tick-item"><span class="sym">OI</span><span>18.4B</span><span class="tick-up">+3.2%</span></div><div class="tick-item"><span class="sym">HASH</span><span>720EH/s</span><span class="tick-up">ATH</span></div><div class="tick-item"><span class="sym">MKTCAP</span><span>2.41T</span><span class="tick-up">+1.7%</span></div><div class="tick-item"><span class="sym">BTC/USD</span><span>67,420</span><span class="tick-up">+2.14%</span></div><div class="tick-item"><span class="sym">BTC/EUR</span><span>62,190</span><span class="tick-up">+1.98%</span></div><div class="tick-item"><span class="sym">DOM</span><span>54.2%</span><span class="tick-up">+0.3%</span></div><div class="tick-item"><span class="sym">FEAR/GREED</span><span>72</span><span class="tick-up">Greed</span></div><div class="tick-item"><span class="sym">FUND</span><span>0.012%</span><span class="tick-up">+0.002</span></div><div class="tick-item"><span class="sym">OI</span><span>18.4B</span><span class="tick-up">+3.2%</span></div><div class="tick-item"><span class="sym">HASH</span><span>720EH/s</span><span class="tick-up">ATH</span></div><div class="tick-item"><span class="sym">MKTCAP</span><span>2.41T</span><span class="tick-up">+1.7%</span></div><div class="tick-item"><span class="sym">BTC/USD</span><span>67,420</span><span class="tick-up">+2.14%</span></div><div class="tick-item"><span class="sym">BTC/EUR</span><span>62,190</span><span class="tick-up">+1.98%</span></div><div class="tick-item"><span class="sym">DOM</span><span>54.2%</span><span class="tick-up">+0.3%</span></div><div class="tick-item"><span class="sym">FEAR/GREED</span><span>72</span><span class="tick-up">Greed</span></div><div class="tick-item"><span class="sym">FUND</span><span>0.012%</span><span class="tick-up">+0.002</span></div><div class="tick-item"><span class="sym">OI</span><span>18.4B</span><span class="tick-up">+3.2%</span></div><div class="tick-item"><span class="sym">HASH</span><span>720EH/s</span><span class="tick-up">ATH</span></div><div class="tick-item"><span class="sym">MKTCAP</span><span>2.41T</span><span class="tick-up">+1.7%</span></div><div class="tick-item"><span class="sym">BTC/USD</span><span>67,420</span><span class="tick-up">+2.14%</span></div><div class="tick-item"><span class="sym">BTC/EUR</span><span>62,190</span><span class="tick-up">+1.98%</span></div><div class="tick-item"><span class="sym">DOM</span><span>54.2%</span><span class="tick-up">+0.3%</span></div><div class="tick-item"><span class="sym">FEAR/GREED</span><span>72</span><span class="tick-up">Greed</span></div><div class="tick-item"><span class="sym">FUND</span><span>0.012%</span><span class="tick-up">+0.002</span></div><div class="tick-item"><span class="sym">OI</span><span>18.4B</span><span class="tick-up">+3.2%</span></div><div class="tick-item"><span class="sym">HASH</span><span>720EH/s</span><span class="tick-up">ATH</span></div><div class="tick-item"><span class="sym">MKTCAP</span><span>2.41T</span><span class="tick-up">+1.7%</span></div></div></div>
+  <div class="header-pnl zero" id="headerPnl">+$0.00</div>
+  <button class="btn-gold btn-add-desk" style="padding:9px 20px;font-size:13px;margin-left:16px;" onclick="openEntry()">+ New Trade</button>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+  <div class="trades-panel">
+    <div class="panel-header">
+      <div class="panel-title">Trade Log</div>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="setFilter(&#39;all&#39;,this)">All</button>
+        <button class="filter-tab" onclick="setFilter(&#39;long&#39;,this)">Long</button>
+        <button class="filter-tab" onclick="setFilter(&#39;short&#39;,this)">Short</button>
+        <button class="filter-tab" onclick="setFilter(&#39;win&#39;,this)">Win</button>
+        <button class="filter-tab" onclick="setFilter(&#39;loss&#39;,this)">Loss</button>
+      </div>
+    </div>
+    <table id="tradesTable" style="display:none">
+      <thead><tr><th>Date</th><th>Side</th><th>P / L</th><th></th></tr></thead>
+      <tbody id="tradesTbody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display: block;">
+      <div class="empty-icon">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="22" stroke="rgba(245,208,96,.3)" stroke-width="1.5"></circle>
+          <path d="M30 18.5C30 16.57 28.43 15 26.5 15H18v9h8.5c1.93 0 3.5-1.57 3.5-3.5z" stroke="rgba(245,208,96,.4)" stroke-width="1.5" fill="none"></path>
+          <path d="M30 28.5C30 26.57 28.43 25 26.5 25H18v7h8.5c1.93 0 3.5-1.57 3.5-3.5z" stroke="rgba(245,208,96,.4)" stroke-width="1.5" fill="none"></path>
+          <path d="M21 15v-3M24 15v-3M21 35v-3M24 35v-3" stroke="rgba(245,208,96,.4)" stroke-width="1.5" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <div class="empty-text">No trades yet.<br>Tap <strong style="color:var(--gold-2)">+ New Trade</strong> to begin.</div>
+    </div>
+  </div>
+
+  <!-- DESKTOP SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-card">
+      <div class="sb-label">Equity Curve</div>
+      <svg id="equitySvg" viewBox="0 0 262 72" xmlns="http://www.w3.org/2000/svg"><text x="131" y="40" text-anchor="middle" fill="#2e2e45" font-family="Inter" font-size="11">No data yet</text></svg>
+    </div>
+    <div class="sb-card">
+      <div class="sb-label">Win / Loss</div>
+      <div class="donut-wrap">
+        <svg id="donutSvg" viewBox="0 0 72 72">
+          <circle cx="36" cy="36" r="28" fill="none" stroke="#1e1e30" stroke-width="7"></circle>
+          <circle id="donutArc" cx="36" cy="36" r="28" fill="none" stroke="#8e93a4" stroke-width="7" stroke-dasharray="0.0 175.9" stroke-linecap="round" transform="rotate(-90 36 36)" style="transition:stroke-dasharray .75s ease,stroke .4s"></circle>
+          <text id="donutTxt" x="36" y="40" text-anchor="middle" fill="#e8eaf0" font-family="Space Mono" font-size="11" font-weight="700">—</text>
+        </svg>
+        <div class="donut-stats">
+          <div class="donut-stat"><span>Wins</span><span class="val w-val" id="dWins">0</span></div>
+          <div class="donut-stat"><span>Losses</span><span class="val l-val" id="dLosses">0</span></div>
+          <div class="donut-stat"><span>Win %</span><span class="val wr-val" id="dWR">—</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="motiv-card">
+      <div class="motiv-header">
+        <div class="motiv-label">⚡ Mindset</div>
+        <button class="motiv-refresh" id="motivBtn" onclick="fetchMotiv()">↻</button>
+      </div>
+      <div class="motiv-quote" id="motivQ">Every loss is tuition. Every win is proof of concept.</div>
+      <div class="motiv-author" id="motivA">— Trading Wisdom</div>
+      <div class="motiv-streak">
+        <span class="streak-fire">🔥</span>
+        <span class="streak-num" id="streakNum">0</span>
+        <span>day streak</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE FAB -->
+<button class="fab" onclick="openEntry()">
+  <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 4v14M4 11h14" stroke="#1a0e00" stroke-width="2.5" stroke-linecap="round"></path></svg>
+</button>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bnav-item active" id="bnTrades" onclick="showTab(&#39;trades&#39;)">
+    <span class="bnav-icon">
+      <svg viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" width="22" height="22">
+        <rect x="2" y="3" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.5"></rect>
+        <path d="M6 8h10M6 12h6M6 16h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+      </svg>
+    </span>Trades
+  </button>
+  <button class="bnav-item" id="bnStats" onclick="showTab(&#39;stats&#39;)">
+    <span class="bnav-icon">
+      <svg viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" width="22" height="22">
+        <path d="M3 18l4-5 4 3 4-7 4 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M3 18h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+      </svg>
+    </span>Stats
+  </button>
+  <button class="bnav-item" id="bnMind" onclick="showTab(&#39;mind&#39;)">
+    <span class="bnav-icon">
+      <svg viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" width="22" height="22">
+        <path d="M11 2a6 6 0 0 1 6 6c0 2.5-1.5 4.6-3.5 5.5V15a1.5 1.5 0 0 1-3 0v-1.5C8.5 12.6 7 10.5 7 8a6 6 0 0 1 4-5.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+        <path d="M8.5 18.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+        <path d="M9.5 21h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+      </svg>
+    </span>Mindset
+  </button>
+</nav>
+
+<!-- MOBILE STATS SHEET -->
+<div class="stats-sheet" id="statsSheet" onclick="closeSheet(event)">
+  <div class="stats-sheet-inner">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title"><span class="gold">Performance</span></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-card-label">Total P/L</div><div class="stat-card-val" id="mStatPnl">$0</div></div>
+      <div class="stat-card"><div class="stat-card-label">Win Rate</div><div class="stat-card-val gold-val" id="mStatWR">—</div></div>
+      <div class="stat-card"><div class="stat-card-label">Trades</div><div class="stat-card-val" id="mStatCount">0</div></div>
+      <div class="stat-card"><div class="stat-card-label">🔥 Streak</div><div class="stat-card-val gold-val" id="mStatStreak">0d</div></div>
+    </div>
+    <div class="mobile-equity">
+      <div class="sb-label">Equity Curve</div>
+      <svg id="equitySvgM" viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg">
+        <text x="150" y="45" text-anchor="middle" fill="#2e2e45" font-family="Inter" font-size="11">No data yet</text>
+      </svg>
+    </div>
+    <div class="mobile-donut-wrap">
+      <svg id="donutSvgM" viewBox="0 0 72 72" style="width:66px;height:66px;flex-shrink:0;">
+        <circle cx="36" cy="36" r="28" fill="none" stroke="#1e1e30" stroke-width="7"></circle>
+        <circle id="donutArcM" cx="36" cy="36" r="28" fill="none" stroke="#8e93a4" stroke-width="7" stroke-dasharray="0.0 175.9" stroke-linecap="round" transform="rotate(-90 36 36)" style="transition:stroke-dasharray .75s ease,stroke .4s"></circle>
+        <text id="donutTxtM" x="36" y="40" text-anchor="middle" fill="#e8eaf0" font-family="Space Mono" font-size="11" font-weight="700">—</text>
+      </svg>
+      <div class="donut-stats">
+        <div class="donut-stat"><span>Wins</span><span class="val w-val" id="dWinsM">0</span></div>
+        <div class="donut-stat"><span>Losses</span><span class="val l-val" id="dLossesM">0</span></div>
+        <div class="donut-stat"><span>Win %</span><span class="val wr-val" id="dWRM">—</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE MINDSET SHEET -->
+<div class="stats-sheet" id="mindSheet" onclick="closeSheet(event)">
+  <div class="stats-sheet-inner">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title"><span class="gold">Mindset</span></div>
+    <div class="mobile-motiv">
+      <div class="motiv-header">
+        <div class="motiv-label">Daily Quote</div>
+        <button class="motiv-refresh" id="motivBtnM" onclick="fetchMotiv()">↻</button>
+      </div>
+      <div class="motiv-quote" id="motivQM" style="font-size:14px;min-height:64px;">Every loss is tuition. Every win is proof of concept.</div>
+      <div class="motiv-author" id="motivAM" style="font-size:11px;margin-top:8px;">— Trading Wisdom</div>
+      <div class="motiv-streak" style="margin-top:14px;padding-top:12px;">
+        <span class="streak-fire">🔥</span>
+        <span class="streak-num" id="streakNumM">0</span>
+        <span>day streak</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ENTRY OVERLAY -->
+<div class="entry-overlay" id="entryOverlay" onclick="handleOverlayClick(event)">
+  <div class="entry-panel">
+    <div class="entry-topbar">
+      <div class="entry-topbar-candles" id="candleBg"></div>
+      <div class="entry-title">
+        <div class="entry-title-main">
+          <!-- small gold coin icon -->
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <circle cx="11" cy="11" r="10" fill="url(#gc)" stroke="rgba(245,208,96,.4)" stroke-width=".8"></circle>
+            <path d="M13.5 8.5C13.5 7.67 12.83 7 12 7H9v4h3c.83 0 1.5-.67 1.5-1.5z" fill="#1a0e00"></path>
+            <path d="M13.5 12.5C13.5 11.67 12.83 11 12 11H9v3h3c.83 0 1.5-.67 1.5-1.5z" fill="#1a0e00"></path>
+            <path d="M10.5 7V5.5M12 7V5.5M10.5 15.5V14M12 15.5V14" stroke="#1a0e00" stroke-width="1.2" stroke-linecap="round"></path>
+            <defs><lineargradient id="gc" x1="2" y1="2" x2="20" y2="20"><stop stop-color="#fde97a"></stop><stop offset=".5" stop-color="#e8b84b"></stop><stop offset="1" stop-color="#c8922a"></stop></lineargradient></defs>
+          </svg>
+          <span class="gold">Log Trade</span>
+        </div>
+        <div class="entry-title-sub" id="entrySub">BTC / USD — NEW ENTRY</div>
+      </div>
+      <button class="entry-close" onclick="closeEntry()">
+        <svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+      </button>
+    </div>
+
+    <div class="entry-body">
+      <div class="field-label">Direction</div>
+      <div class="side-cards">
+        <div class="side-card long-card active" id="cardLong" onclick="setSide(&#39;long&#39;)">
+          <div class="side-card-check">✓</div>
+          <div class="side-card-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <path d="M4 20L10 13l5 4 9-11" stroke="var(--win)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M19 6h5v5" stroke="var(--win)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="side-card-label">LONG</div>
+          <div class="side-card-desc">Buying pressure</div>
+        </div>
+        <div class="side-card short-card" id="cardShort" onclick="setSide(&#39;short&#39;)">
+          <div class="side-card-check">✓</div>
+          <div class="side-card-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <path d="M4 8l6 7 5-4 9 11" stroke="var(--loss)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M19 22h5v-5" stroke="var(--loss)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="side-card-label">SHORT</div>
+          <div class="side-card-desc">Selling pressure</div>
+        </div>
+      </div>
+
+      <div class="pnl-wrap">
+        <div class="field-label">Profit / Loss</div>
+        <div class="pnl-input-row" id="pnlRow">
+          <span class="pnl-prefix" id="pnlPrefix">$</span>
+          <input type="number" id="fPnl" placeholder="0.00" step="0.01" inputmode="decimal" oninput="onPnlInput()">
+        </div>
+        <div class="pnl-live" id="pnlLive"></div>
+        <div class="quick-btns">
+          <button class="quick-btn" onclick="setQ(50)">+50</button>
+          <button class="quick-btn" onclick="setQ(100)">+100</button>
+          <button class="quick-btn" onclick="setQ(250)">+250</button>
+          <button class="quick-btn" onclick="setQ(500)">+500</button>
+          <button class="quick-btn" onclick="setQ(-50)">−50</button>
+          <button class="quick-btn" onclick="setQ(-100)">−100</button>
+          <button class="quick-btn" onclick="setQ(-250)">−250</button>
+        </div>
+      </div>
+
+      <div class="date-row">
+        <div class="field-label">Date</div>
+        <input type="date" id="fDate">
+      </div>
+    </div>
+
+    <div class="entry-footer">
+      <button class="btn-save-big long-mode" id="btnSave" onclick="saveTrade()">LOG LONG TRADE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ─────────────────────────────────────────────────────────────────
+let trades=JSON.parse(localStorage.getItem('btc_j6')||'[]');
+let filter='all',side='long',editId=null,pnlShown=0;
+
+// ─── PARTICLES ─────────────────────────────────────────────────────────────
+(()=>{
+  const cv=document.getElementById('pc'),ctx=cv.getContext('2d');
+  let W,H,pts=[];
+  const resize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};
+  window.addEventListener('resize',resize);resize();
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  // mix gold and silver particles
+  for(let i=0;i<60;i++)pts.push({x:rnd(0,innerWidth),y:rnd(0,innerHeight),vx:rnd(-.1,.1),vy:rnd(-.06,.06),
+    r:rnd(.4,1.5),a:rnd(.08,.4),c:Math.random()>.45?'245,208,96':'196,200,212'});
+  const draw=()=>{
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(${p.c},${p.a})`;ctx.fill();});
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.hypot(dx,dy);
+      if(d<100){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);
+        ctx.strokeStyle=`rgba(245,208,96,${.04*(1-d/100)})`;ctx.lineWidth=.5;ctx.stroke();}}
+    requestAnimationFrame(draw);
+  };draw();
+})();
+
+// ─── TICKER ─────────────────────────────────────────────────────────────────
+(()=>{
+  const ticks=[
+    {sym:'BTC/USD',p:'67,420',ch:'+2.14%',up:1},{sym:'BTC/EUR',p:'62,190',ch:'+1.98%',up:1},
+    {sym:'DOM',p:'54.2%',ch:'+0.3%',up:1},{sym:'FEAR/GREED',p:'72',ch:'Greed',up:1},
+    {sym:'FUND',p:'0.012%',ch:'+0.002',up:1},{sym:'OI',p:'18.4B',ch:'+3.2%',up:1},
+    {sym:'HASH',p:'720EH/s',ch:'ATH',up:1},{sym:'MKTCAP',p:'2.41T',ch:'+1.7%',up:1},
+  ];
+  const inner=document.getElementById('tickerInner');
+  [...ticks,...ticks].forEach(t=>{
+    const el=document.createElement('div');el.className='tick-item';
+    el.innerHTML=`<span class="sym">${t.sym}</span><span>${t.p}</span><span class="${t.up?'tick-up':'tick-dn'}">${t.ch}</span>`;
+    inner.appendChild(el);
+  });
+})();
+
+// ─── CANDLE BG ─────────────────────────────────────────────────────────────
+function buildCandleBg(){
+  const w=document.getElementById('candleBg');w.innerHTML='';
+  for(let i=0;i<32;i++){
+    const g=Math.random()>.44;
+    const bH=7+Math.random()*32,wT=3+Math.random()*12,wB=3+Math.random()*8;
+    const el=document.createElement('div');el.className='candle '+(g?'green':'red');
+    el.innerHTML=`<div class="candle-wick" style="height:${wT}px"></div><div class="candle-body" style="height:${bH}px"></div><div class="candle-wick" style="height:${wB}px"></div>`;
+    w.appendChild(el);
+  }
+}
+
+// ─── ENTRY ─────────────────────────────────────────────────────────────────
+function openEntry(id=null){
+  editId=id;buildCandleBg();
+  if(id!==null){
+    const t=trades.find(t=>t.id===id);if(!t)return;
+    document.getElementById('fDate').value=t.date;
+    document.getElementById('fPnl').value=t.pnl;
+    setSide(t.side);
+    document.getElementById('entrySub').textContent='BTC / USD — EDIT ENTRY';
+  }else{
+    document.getElementById('fDate').value=new Date().toISOString().split('T')[0];
+    document.getElementById('fPnl').value='';setSide('long');
+    document.getElementById('entrySub').textContent='BTC / USD — NEW ENTRY';
+  }
+  document.getElementById('entryOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('fPnl').focus(),100);
+  onPnlInput();
+}
+function closeEntry(){document.getElementById('entryOverlay').classList.remove('open');editId=null;}
+function handleOverlayClick(e){if(e.target===document.getElementById('entryOverlay'))closeEntry();}
+
+function setSide(s){
+  side=s;
+  document.getElementById('cardLong').classList.toggle('active',s==='long');
+  document.getElementById('cardShort').classList.toggle('active',s==='short');
+  const btn=document.getElementById('btnSave');
+  btn.className='btn-save-big '+(s==='long'?'long-mode':'short-mode');
+  btn.textContent='LOG '+(s==='long'?'LONG':'SHORT')+' TRADE';
+  onPnlInput();
+}
+
+function onPnlInput(){
+  const v=parseFloat(document.getElementById('fPnl').value);
+  const row=document.getElementById('pnlRow'),live=document.getElementById('pnlLive'),pre=document.getElementById('pnlPrefix');
+  row.classList.remove('win-glow','loss-glow');
+  if(!isNaN(v)&&v!==0){
+    if(v>0){row.classList.add('win-glow');pre.style.color='var(--win)';live.style.color='var(--win)';live.textContent='▲ Profit';}
+    else{row.classList.add('loss-glow');pre.style.color='var(--loss)';live.style.color='var(--loss)';live.textContent='▼ Loss';}
+    document.getElementById('fPnl').style.color=(v>0?'var(--win)':'var(--loss)');
+  }else{pre.style.color='';document.getElementById('fPnl').style.color='';live.textContent='';row.className='pnl-input-row';}
+}
+function setQ(v){document.getElementById('fPnl').value=v;onPnlInput();document.getElementById('fPnl').focus();}
+
+// ─── SAVE ───────────────────────────────────────────────────────────────────
+function saveTrade(){
+  const pnl=parseFloat(document.getElementById('fPnl').value);
+  const date=document.getElementById('fDate').value;
+  if(isNaN(pnl)||!date){alert('Fill in Date and P/L.');return;}
+  const isNew=editId===null;
+  const t={id:isNew?Date.now():editId,date,side,pnl:parseFloat(pnl.toFixed(2))};
+  if(!isNew){const i=trades.findIndex(x=>x.id===editId);if(i>-1)trades[i]=t;}
+  else trades.push(t);
+  trades.sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  save();closeEntry();render();
+  if(isNew){showToast(pnl);if(pnl>0)spawnConfetti();}
+}
+function deleteTrade(id){
+  if(!confirm('Delete this trade?'))return;
+  trades=trades.filter(t=>t.id!==id);save();render();
+}
+function save(){localStorage.setItem('btc_j6',JSON.stringify(trades));}
+
+// ─── FILTER ─────────────────────────────────────────────────────────────────
+function setFilter(f,el){
+  filter=f;document.querySelectorAll('.filter-tab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');renderTable();
+}
+const filtered=()=>trades.filter(t=>{
+  if(filter==='all')return true;if(filter==='long')return t.side==='long';
+  if(filter==='short')return t.side==='short';if(filter==='win')return t.pnl>0;
+  if(filter==='loss')return t.pnl<0;return true;
+});
+
+// ─── MOBILE TABS ────────────────────────────────────────────────────────────
+function showTab(tab){
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  closeAllSheets();
+  if(tab==='trades'){document.getElementById('bnTrades').classList.add('active');}
+  else if(tab==='stats'){document.getElementById('bnStats').classList.add('active');
+    document.getElementById('statsSheet').classList.add('open');renderMobileStats();}
+  else if(tab==='mind'){document.getElementById('bnMind').classList.add('active');
+    document.getElementById('mindSheet').classList.add('open');}
+}
+function closeAllSheets(){document.getElementById('statsSheet').classList.remove('open');document.getElementById('mindSheet').classList.remove('open');}
+function closeSheet(e){if(e.target.classList.contains('stats-sheet'))closeAllSheets();}
+
+// ─── RENDER ─────────────────────────────────────────────────────────────────
+function render(){renderTable();renderPnl();renderEquity();renderDonut();renderStreak();}
+
+function renderTable(){
+  const list=filtered(),tbody=document.getElementById('tradesTbody');
+  const empty=document.getElementById('emptyState'),table=document.getElementById('tradesTable');
+  if(!list.length){tbody.innerHTML='';empty.style.display='block';table.style.display='none';return;}
+  empty.style.display='none';table.style.display='';
+  tbody.innerHTML=list.map((t,i)=>{
+    const cls=t.pnl>0?'pos':t.pnl<0?'neg':'zero';
+    const str=(t.pnl>=0?'+$':'-$')+Math.abs(t.pnl).toFixed(2);
+    const arrow=t.side==='long'?
+      `<svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 8V2M2 5l3-3 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`:
+      `<svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 2v6M2 5l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    return `<tr onclick="openEntry(${t.id})" style="animation-delay:${i*20}ms">
+      <td class="mono-sm">${t.date}</td>
+      <td><span class="side-badge ${t.side}">${arrow} ${t.side.toUpperCase()}</span></td>
+      <td><span class="pnl ${cls}">${str}</span></td>
+      <td onclick="event.stopPropagation()"><button class="del-btn" onclick="deleteTrade(${t.id})">
+        <svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderPnl(){
+  const total=trades.reduce((s,t)=>s+t.pnl,0);
+  animCount(pnlShown,total,v=>{
+    pnlShown=v;const el=document.getElementById('headerPnl');
+    el.textContent=(v>=0?'+$':'-$')+Math.abs(v).toFixed(2);
+    el.className='header-pnl '+(total>0?'pos':total<0?'neg':'zero');
+  });
+}
+function animCount(from,to,cb){
+  const dur=600,start=performance.now();
+  const step=now=>{const p=Math.min((now-start)/dur,1);const e=1-Math.pow(1-p,3);cb(from+(to-from)*e);if(p<1)requestAnimationFrame(step);else cb(to);};
+  requestAnimationFrame(step);
+}
+
+function buildEquitySVG(svgEl,W,H){
+  if(!trades.length){svgEl.innerHTML=`<text x="${W/2}" y="${H/2+4}" text-anchor="middle" fill="#2e2e45" font-family="Inter" font-size="11">No data yet</text>`;return;}
+  const sorted=[...trades].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+  let run=0;const pts=[{v:0,i:0}];
+  sorted.forEach((t,i)=>{run+=t.pnl;pts.push({v:run,i:i+1});});
+  const P=8,vals=pts.map(p=>p.v),mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;
+  const sx=i=>P+(i/(pts.length-1||1))*(W-P*2);
+  const sy=v=>H-P-((v-mn)/rng)*(H-P*2);
+  const coords=pts.map(p=>`${sx(p.i).toFixed(1)},${sy(p.v).toFixed(1)}`);
+  const last=pts[pts.length-1].v;
+  // equity always shows gold
+  const col='#f5d060';
+  const id='e'+Math.random().toString(36).slice(2);
+  svgEl.innerHTML=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="${col}" stop-opacity="0.28"/>
+    <stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    <path d="M${sx(0)},${H-P} ${coords.map(c=>'L'+c).join(' ')} L${sx(pts.length-1)},${H-P} Z" fill="url(#${id})"/>
+    <polyline points="${coords.join(' ')}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${sx(pts.length-1)}" cy="${sy(last)}" r="3" fill="${col}" filter=""/>`;
+}
+function renderEquity(){buildEquitySVG(document.getElementById('equitySvg'),262,72);}
+
+function renderDonut(){
+  const wins=trades.filter(t=>t.pnl>0).length,losses=trades.filter(t=>t.pnl<0).length;
+  const total=trades.length||1,wr=trades.length?(wins/total)*100:0;
+  const circ=2*Math.PI*28;
+  const setD=(arcId,txtId,wId,lId,wrId)=>{
+    const arc=document.getElementById(arcId);if(!arc)return;
+    arc.setAttribute('stroke-dasharray',`${(wr/100*circ).toFixed(1)} ${circ.toFixed(1)}`);
+    // gold gradient stroke stays gold always — shows performance via length
+    arc.setAttribute('stroke', wr>50?'#f5d060':wr>30?'#c4c8d4':'#8e93a4');
+    document.getElementById(txtId).textContent=trades.length?(wr.toFixed(0)+'%'):'—';
+    document.getElementById(wId).textContent=wins;
+    document.getElementById(lId).textContent=losses;
+    document.getElementById(wrId).textContent=trades.length?(wr.toFixed(1)+'%'):'—';
+  };
+  setD('donutArc','donutTxt','dWins','dLosses','dWR');
+  setD('donutArcM','donutTxtM','dWinsM','dLossesM','dWRM');
+}
+
+function renderStreak(){
+  const s=computeStreak();
+  ['streakNum','streakNumM'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=s;});
+}
+function computeStreak(){
+  if(!trades.length)return 0;
+  const days=[...new Set(trades.map(t=>t.date))].sort().reverse();
+  let s=0,prev=null;
+  for(const d of days){const dt=new Date(d);if(prev===null){prev=dt;s=1;continue;}if((prev-dt)/86400000===1){s++;prev=dt;}else break;}
+  return s;
+}
+function renderMobileStats(){
+  const total=trades.reduce((s,t)=>s+t.pnl,0);
+  const wins=trades.filter(t=>t.pnl>0).length;
+  const wr=trades.length?(wins/trades.length*100).toFixed(1)+'%':'—';
+  const pEl=document.getElementById('mStatPnl');
+  pEl.textContent=(total>=0?'+$':'-$')+Math.abs(total).toFixed(2);
+  pEl.className='stat-card-val '+(total>0?'pos':total<0?'neg':'');
+  document.getElementById('mStatWR').textContent=wr;
+  document.getElementById('mStatCount').textContent=trades.length;
+  document.getElementById('mStatStreak').textContent=computeStreak()+'d';
+  buildEquitySVG(document.getElementById('equitySvgM'),300,80);
+}
+
+// ─── EFFECTS ─────────────────────────────────────────────────────────────────
+function showToast(pnl){
+  const el=document.createElement('div');
+  el.className='toast '+(pnl>0?'win':'loss');
+  el.innerHTML=(pnl>0?
+    `<svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`:
+    `<svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`)
+    +` ${pnl>0?'+$':'-$'}${Math.abs(pnl).toFixed(2)}`;
+  document.body.appendChild(el);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);},2800);
+}
+function spawnConfetti(){
+  const cols=['#f5d060','#e8b84b','#c4c8d4','#fde97a','#e8eaf0','#4dffb4'];
+  for(let i=0;i<40;i++){
+    const el=document.createElement('div');el.className='cdot';
+    el.style.cssText=`left:${30+Math.random()*40}%;top:${50+Math.random()*18}%;
+      background:${cols[i%cols.length]};width:${3+Math.random()*6}px;height:${3+Math.random()*6}px;
+      animation-duration:${.7+Math.random()*.9}s;animation-delay:${Math.random()*.3}s;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),1600);
+  }
+}
+
+// ─── MOTIVATION ──────────────────────────────────────────────────────────────
+const FB=[
+  {q:"The goal of a trader is not to be right — it's to make money.",a:"Mark Douglas"},
+  {q:"Cut your losses short and let your profits run.",a:"Ed Seykota"},
+  {q:"Every loss is tuition. Every win is proof of concept.",a:"Trading Wisdom"},
+  {q:"The market rewards discipline, not intelligence.",a:"Paul Tudor Jones"},
+  {q:"Amateurs think about how much they can make. Professionals think about how much they can lose.",a:"Trading Wisdom"},
+  {q:"Risk management is the difference between a trader and a gambler.",a:"Trading Wisdom"},
+  {q:"The best trade is often no trade at all.",a:"Jesse Livermore"},
+  {q:"Markets can remain irrational longer than you can remain solvent.",a:"J.M. Keynes"},
+  {q:"Patience is your edge. The market tests it every single day.",a:"Trading Wisdom"},
+  {q:"In BTC, the trend is your friend until the end of the trend.",a:"Trading Wisdom"},
+];
+let qIdx=Math.floor(Math.random()*FB.length);
+async function fetchMotiv(){
+  ['motivBtn','motivBtnM'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('spin');});
+  ['motivQ','motivQM'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('fade');});
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:120,
+        system:'You are a trading mindset coach. Reply ONLY with a JSON object: {"quote":"...","author":"..."}. 1-2 sentence powerful quote about trading psychology, BTC, or discipline. No markdown.',
+        messages:[{role:'user',content:'Give me one powerful trading mindset quote.'}]})});
+    const data=await res.json();
+    const parsed=JSON.parse(data.content?.[0]?.text?.replace(/```json|```/g,'').trim()||'{}');
+    setMotiv(parsed.quote||FB[qIdx].q,'— '+(parsed.author||FB[qIdx].a));
+  }catch(e){qIdx=(qIdx+1)%FB.length;setMotiv(FB[qIdx].q,'— '+FB[qIdx].a);}
+}
+function setMotiv(q,a){
+  setTimeout(()=>{
+    [['motivQ','motivA'],['motivQM','motivAM']].forEach(([qi,ai])=>{
+      const qEl=document.getElementById(qi),aEl=document.getElementById(ai);
+      if(qEl){qEl.textContent=q;qEl.classList.remove('fade');}
+      if(aEl)aEl.textContent=a;
+    });
+    ['motivBtn','motivBtnM'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('spin');});
+  },320);
+}
+
+// ─── KEYBOARD ────────────────────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeEntry();
+  if(e.key==='n'&&!document.getElementById('entryOverlay').classList.contains('open'))openEntry();
+});
+
+// ─── LOGIN GATE ──────────────────────────────────────────────────────────────
+const APP_USER='mohamed', APP_PASS='20072007zer';
+function handleLogin(e){
+  if(e&&e.preventDefault)e.preventDefault();
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  const errEl=document.getElementById('loginError');
+  if(u===APP_USER && p===APP_PASS){
+    errEl.classList.remove('show');
+    document.getElementById('loginScreen').classList.add('hidden');
+  }else{
+    errEl.classList.add('show');
+    document.getElementById('loginPass').value='';
+    document.getElementById('loginPass').focus();
+  }
+  return false;
+}
+
+render();fetchMotiv();setInterval(fetchMotiv,5*60*1000);
+</script>
+
+
+</body></html>
